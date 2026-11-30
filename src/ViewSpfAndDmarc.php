@@ -9,14 +9,14 @@ final class ViewSpfAndDmarc
     /**
      * @param array<string, mixed> $spf
      */
-    public static function renderSpfTab(string $spfInput, array$spf): string
+    public static function renderSpfTab(string $spfInput, array $spf): string
     {
         if (!($spf['valid'] ?? false)) {
             $resultHtml = '<div class="pill pill-fail">' . ViewShell::esc((string) ($spf['error'] ?? 'Invalid SPF')) . '</div>';
         } else {
             $rows = '';
-            foreach ((array) $spf['mechanisms'] as$m) {
-                $badge =$m['consumes_lookup']
+            foreach ((array) $spf['mechanisms'] as $m) {
+                $badge = $m['consumes_lookup']
                     ? '<span class="pill pill-lookup">+1 DNS LOOKUP</span>'
                     : '<span class="pill pill-pass">0 LOOKUPS (IP/LOCAL)</span>';
                 $rows .= '<tr>'
@@ -26,11 +26,11 @@ final class ViewSpfAndDmarc
                     . '</tr>';
             }
 
-            $statusBanner =$spf['rfc7208_compliant']
+            $statusBanner = $spf['rfc7208_compliant']
                 ? '<div class="pill pill-pass" style="margin-bottom:0.85rem;">RFC 7208 COMPLIANT (' . (int) $spf['lookup_count'] . '/10 lookups used, ' . ViewShell::esc((string) $spf['all_qualifier']) . ')</div>'
                 : '<div class="pill pill-fail" style="margin-bottom:0.85rem;">RFC 7208 PERMERROR RISK (' . (int) $spf['lookup_count'] . '/10 lookups, ' . ViewShell::esc((string) $spf['all_qualifier']) . ')</div>';
 
-            $resultHtml =$statusBanner
+            $resultHtml = $statusBanner
                 . '<div style="overflow-x:auto;"><table class="dns-table"><thead><tr><th>Mechanism Token</th><th>Directive</th><th>DNS Lookup Cost</th></tr></thead><tbody>'
                 . $rows
                 . '</tbody></table></div>';
@@ -46,6 +46,9 @@ final class ViewSpfAndDmarc
               </label>
               <button type="submit" class="btn-sky">Calculate RFC 7208 Lookup Budget</button>
             </form>
+            <div style="margin-top:0.95rem; font-size:0.78rem; color:#93b0d4;">
+              RFC 7208 §4.6.4 limits SPF evaluation to at most <strong>10 DNS-querying mechanisms</strong> (<code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code>, <code>redirect</code>) before receivers return <code>PermError</code>.
+            </div>
           </section>
 
           <section class="card">
